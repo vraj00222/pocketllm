@@ -105,7 +105,8 @@
     }
 
     .chat-item {
-      display: block;
+      display: flex;
+      align-items: center;
       width: 100%;
       padding: 10px 12px;
       border: none;
@@ -116,13 +117,39 @@
       color: var(--text-muted);
       cursor: pointer;
       margin-bottom: 1px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
       text-align: left;
       transition: all 0.15s var(--ease);
       position: relative;
+      gap: 6px;
     }
+
+    .chat-item .chat-title {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-item .chat-delete {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: all 0.15s var(--ease);
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .chat-item:hover .chat-delete { opacity: 1; }
+    .chat-delete:hover { background: var(--surface-3); color: var(--red); }
 
     .chat-item:hover { background: var(--surface-2); color: var(--text-secondary); }
     .chat-item:focus-visible { outline: 1px solid var(--text-muted); outline-offset: -1px; }
@@ -654,13 +681,26 @@ function renderSidebar() {
   }
 
   chatList.innerHTML = chats.map(c => `
-    <button class="chat-item ${c.id === activeChatId ? "active" : ""}" onclick="switchChat('${c.id}')">
-      ${escapeHtml(c.title)}
-    </button>
+    <div class="chat-item ${c.id === activeChatId ? "active" : ""}" onclick="switchChat('${c.id}')">
+      <span class="chat-title">${escapeHtml(c.title)}</span>
+      <button class="chat-delete" onclick="event.stopPropagation(); deleteChat('${c.id}')" aria-label="Delete chat">&times;</button>
+    </div>
   `).join("");
 }
 
 window.switchChat = switchChat;
+
+function deleteChat(id) {
+  chats = chats.filter(c => c.id !== id);
+  if (activeChatId === id) {
+    activeChatId = chats.length > 0 ? chats[0].id : null;
+  }
+  saveChats();
+  renderSidebar();
+  renderMessages();
+}
+
+window.deleteChat = deleteChat;
 
 function renderMessages() {
   const chat = getActiveChat();
