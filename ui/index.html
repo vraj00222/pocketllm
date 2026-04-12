@@ -1,326 +1,723 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="color-scheme: dark;">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09090b">
   <title>PocketLLM</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     :root {
-      --bg: #0f0f0f;
-      --surface: #1a1a1a;
-      --border: #2a2a2a;
-      --text: #e4e4e4;
-      --text-muted: #888;
-      --accent: #6366f1;
-      --user-bg: #2a2a2a;
-      --assistant-bg: #1a1a1a;
+      --bg: #09090b;
+      --surface: #18181b;
+      --surface-2: #27272a;
+      --border: #3f3f46;
+      --text: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #8b5cf6;
+      --accent-dim: #7c3aed;
+      --user-bg: #1e1b4b;
+      --user-border: #312e81;
+      --code-bg: #1c1c1c;
+      --code-border: #333;
+      --green: #22c55e;
+      --red: #ef4444;
+      --yellow: #eab308;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
       background: var(--bg);
       color: var(--text);
       height: 100vh;
       display: flex;
-      flex-direction: column;
     }
 
-    /* ─── Header ─── */
-    header {
+    /* ─── Sidebar ─── */
+    #sidebar {
+      width: 260px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .sidebar-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 20px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
     }
 
-    header h1 {
-      font-size: 16px;
+    .sidebar-header h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    #new-chat-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
       font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    #new-chat-btn:hover { background: var(--accent-dim); }
+
+    #chat-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .chat-item {
+      display: block;
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      background: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text-secondary);
+      cursor: pointer;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: left;
+      transition: background 0.1s;
+    }
+
+    .chat-item:hover { background: var(--surface-2); }
+    .chat-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .chat-item.active { background: var(--surface-2); color: var(--text); }
+
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     #model-select {
+      width: 100%;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 6px 10px;
+      padding: 8px 10px;
       font-size: 13px;
       cursor: pointer;
     }
 
-    .header-right {
+    .status-bar {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
     }
 
-    #status {
-      font-size: 12px;
-      color: var(--text-muted);
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .status-dot.offline { background: var(--red); }
+    .status-dot.loading { background: var(--yellow); }
+
+    /* ─── Main chat area ─── */
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
     }
 
     /* ─── Messages ─── */
     #messages {
       flex: 1;
       overflow-y: auto;
-      padding: 20px;
+      padding: 24px 0;
+      scroll-behavior: smooth;
+    }
+
+    .empty-state {
+      height: 100%;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--text-muted);
     }
+
+    .empty-state .logo { font-size: 32px; font-weight: 700; letter-spacing: -1px; }
+    .empty-state .sub { font-size: 14px; }
 
     .message {
-      max-width: 720px;
-      width: 100%;
+      padding: 20px 0;
+    }
+
+    .message.user { background: transparent; }
+    .message.assistant { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+    .message-inner {
+      max-width: 768px;
       margin: 0 auto;
-      padding: 12px 16px;
-      border-radius: 10px;
-      line-height: 1.6;
-      font-size: 14px;
-      white-space: pre-wrap;
-      word-wrap: break-word;
+      padding: 0 24px;
     }
 
-    .message.user {
-      background: var(--user-bg);
-      align-self: flex-end;
-    }
-
-    .message.assistant {
-      background: var(--assistant-bg);
-      border: 1px solid var(--border);
-    }
-
-    .message .role {
+    .message .role-label {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
       color: var(--text-muted);
-      margin-bottom: 4px;
-      letter-spacing: 0.5px;
+    }
+
+    .message.user .role-label { color: var(--accent); }
+
+    .message .content {
+      font-size: 14.5px;
+      line-height: 1.7;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    /* ─── Markdown rendering ─── */
+    .content p { margin-bottom: 12px; }
+    .content p:last-child { margin-bottom: 0; }
+
+    .content strong { font-weight: 600; }
+    .content em { font-style: italic; }
+
+    .content code {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 13px;
+      font-family: "SF Mono", "Fira Code", "Cascadia Code", monospace;
+    }
+
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 8px;
+      padding: 16px;
+      margin: 12px 0;
+      overflow-x: auto;
+      position: relative;
+    }
+
+    .content pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .content pre:hover .copy-btn { opacity: 1; }
+    .copy-btn:hover { color: var(--text); }
+
+    .content ul, .content ol { margin: 8px 0 8px 20px; }
+    .content li { margin-bottom: 4px; line-height: 1.6; }
+
+    .content h1, .content h2, .content h3 {
+      margin: 16px 0 8px 0;
+      font-weight: 600;
+    }
+    .content h1 { font-size: 20px; }
+    .content h2 { font-size: 17px; }
+    .content h3 { font-size: 15px; }
+
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    .content blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      color: var(--text-secondary);
+      margin: 8px 0;
+    }
+
+    /* ─── Thinking indicator ─── */
+    .thinking {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px 0;
+    }
+
+    .thinking span {
+      width: 6px;
+      height: 6px;
+      background: var(--text-muted);
+      border-radius: 50%;
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+
+    .thinking span:nth-child(2) { animation-delay: 0.2s; }
+    .thinking span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes pulse {
+      0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
+      40% { opacity: 1; transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .thinking span { animation: none; opacity: 0.6; }
+      * { scroll-behavior: auto !important; transition-duration: 0s !important; }
     }
 
     /* ─── Input ─── */
     #input-area {
-      padding: 16px 20px;
-      border-top: 1px solid var(--border);
-      background: var(--surface);
+      padding: 16px 24px 24px;
+      background: var(--bg);
+      touch-action: manipulation;
     }
 
     #input-wrap {
-      max-width: 720px;
+      max-width: 768px;
       margin: 0 auto;
       display: flex;
       gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px 4px 4px 16px;
+      align-items: flex-end;
+      transition: border-color 0.15s;
     }
+
+    #input-wrap:focus-within { border-color: var(--accent); }
 
     #input {
       flex: 1;
-      background: var(--bg);
+      background: transparent;
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 14px;
+      border: none;
+      padding: 10px 0;
       font-size: 14px;
       font-family: inherit;
       resize: none;
-      min-height: 44px;
+      min-height: 24px;
       max-height: 200px;
+      line-height: 1.5;
     }
 
-    #input:focus { outline: none; border-color: var(--accent); }
+    #input:focus { outline: none; } /* parent #input-wrap uses :focus-within for visible indicator */
+    #input::placeholder { color: var(--text-muted); }
 
     #send-btn {
       background: var(--accent);
       color: white;
       border: none;
       border-radius: 8px;
-      padding: 0 20px;
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    #send-btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    .empty-state {
-      flex: 1;
+      width: 36px;
+      height: 36px;
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+
+    #send-btn:hover { background: var(--accent-dim); }
+    #send-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    #send-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    #send-btn svg { width: 16px; height: 16px; }
+
+    .input-hint {
+      max-width: 768px;
+      margin: 6px auto 0;
+      font-size: 11px;
       color: var(--text-muted);
-      font-size: 15px;
+      text-align: center;
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 768px) {
+      #sidebar { display: none; }
+      .message-inner { padding: 0 16px; }
+      #input-area { padding: 12px 16px 16px; }
     }
   </style>
 </head>
 <body>
 
-<header>
-  <h1>PocketLLM</h1>
-  <div class="header-right">
-    <span id="status">connecting...</span>
-    <select id="model-select"><option value="">loading models...</option></select>
+<!-- Sidebar -->
+<div id="sidebar">
+  <div class="sidebar-header">
+    <h1>PocketLLM</h1>
+    <button id="new-chat-btn">+ New</button>
   </div>
-</header>
-
-<div id="messages">
-  <div class="empty-state">Select a model and start chatting</div>
+  <div id="chat-list"></div>
+  <div class="sidebar-footer">
+    <select id="model-select" aria-label="Select model"><option value="">loading...</option></select>
+    <div class="status-bar" aria-live="polite">
+      <div class="status-dot loading" id="status-dot" aria-hidden="true"></div>
+      <span id="status">connecting...</span>
+    </div>
+  </div>
 </div>
 
-<div id="input-area">
-  <div id="input-wrap">
-    <textarea id="input" rows="1" placeholder="Type a message..." autofocus></textarea>
-    <button id="send-btn" disabled>Send</button>
+<!-- Main -->
+<div id="main">
+  <div id="messages">
+    <div class="empty-state">
+      <h2 class="logo">PocketLLM</h2>
+      <p class="sub">Your AI lives on a USB stick</p>
+    </div>
+  </div>
+
+  <div id="input-area">
+    <div id="input-wrap">
+      <textarea id="input" rows="1" placeholder="Message PocketLLM..." autofocus aria-label="Chat message"></textarea>
+      <button id="send-btn" disabled aria-label="Send message">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+    <div class="input-hint">Enter to send &middot; Shift+Enter for new line</div>
   </div>
 </div>
 
 <script src="config.js"></script>
 <script>
-  const API = (window.POCKETLLM && window.POCKETLLM.apiBase) || "http://127.0.0.1:11434";
+const API = (window.POCKETLLM && window.POCKETLLM.apiBase) || "http://127.0.0.1:11434";
 
-  const messagesEl = document.getElementById("messages");
-  const inputEl = document.getElementById("input");
-  const sendBtn = document.getElementById("send-btn");
-  const modelSelect = document.getElementById("model-select");
-  const statusEl = document.getElementById("status");
+const $ = id => document.getElementById(id);
+const messagesEl = $("messages");
+const inputEl = $("input");
+const sendBtn = $("send-btn");
+const modelSelect = $("model-select");
+const statusEl = $("status");
+const statusDot = $("status-dot");
+const chatList = $("chat-list");
+const newChatBtn = $("new-chat-btn");
 
-  let messages = [];
-  let streaming = false;
+// ─── State ───
+let chats = JSON.parse(localStorage.getItem("pocketllm_chats") || "[]");
+let activeChatId = null;
+let streaming = false;
 
-  // ─── Auto-resize textarea ───
-  inputEl.addEventListener("input", () => {
-    inputEl.style.height = "auto";
-    inputEl.style.height = Math.min(inputEl.scrollHeight, 200) + "px";
+// ─── Markdown parser (lightweight, no dependencies) ───
+function renderMarkdown(text) {
+  // Escape HTML first
+  let html = text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+  // Code blocks: ```lang\ncode\n```
+  html = html.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+    const id = "cb-" + Math.random().toString(36).slice(2, 8);
+    return `<pre><button class="copy-btn" onclick="copyCode('${id}')">Copy</button><code id="${id}">${code.trim()}</code></pre>`;
   });
 
-  // ─── Load models ───
-  async function loadModels() {
-    try {
-      const res = await fetch(`${API}/api/tags`);
-      const data = await res.json();
-      modelSelect.innerHTML = "";
+  // Inline code
+  html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
 
-      if (!data.models || data.models.length === 0) {
-        modelSelect.innerHTML = '<option value="">no models found</option>';
-        statusEl.textContent = "no models";
-        return;
-      }
+  // Headers
+  html = html.replace(/^### (.+)$/gm, "<h3>$1</h3>");
+  html = html.replace(/^## (.+)$/gm, "<h2>$1</h2>");
+  html = html.replace(/^# (.+)$/gm, "<h1>$1</h1>");
 
-      data.models.forEach(m => {
-        const opt = document.createElement("option");
-        opt.value = m.name;
-        opt.textContent = m.name;
-        modelSelect.appendChild(opt);
-      });
+  // Bold and italic
+  html = html.replace(/\*\*\*(.+?)\*\*\*/g, "<strong><em>$1</em></strong>");
+  html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  html = html.replace(/\*(.+?)\*/g, "<em>$1</em>");
 
-      sendBtn.disabled = false;
-      statusEl.textContent = "ready";
-    } catch {
-      modelSelect.innerHTML = '<option value="">offline</option>';
-      statusEl.textContent = "offline";
-    }
-  }
+  // Blockquotes
+  html = html.replace(/^&gt; (.+)$/gm, "<blockquote>$1</blockquote>");
 
-  // ─── Render messages ───
-  function render() {
-    if (messages.length === 0) {
-      messagesEl.innerHTML = '<div class="empty-state">Select a model and start chatting</div>';
+  // Horizontal rules
+  html = html.replace(/^---$/gm, "<hr>");
+
+  // Unordered lists
+  html = html.replace(/^[\-\*] (.+)$/gm, "<li>$1</li>");
+  html = html.replace(/((?:<li>.*<\/li>\n?)+)/g, "<ul>$1</ul>");
+
+  // Ordered lists
+  html = html.replace(/^\d+\. (.+)$/gm, "<li>$1</li>");
+
+  // Paragraphs — wrap remaining loose text lines
+  html = html.replace(/^(?!<[hupbol]|<li|<block|<hr|<pre)(.+)$/gm, "<p>$1</p>");
+
+  return html;
+}
+
+window.copyCode = function(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  navigator.clipboard.writeText(el.textContent);
+  const btn = el.parentElement.querySelector(".copy-btn");
+  btn.textContent = "Copied!";
+  setTimeout(() => btn.textContent = "Copy", 1500);
+};
+
+// ─── Auto-resize textarea ───
+inputEl.addEventListener("input", () => {
+  inputEl.style.height = "auto";
+  inputEl.style.height = Math.min(inputEl.scrollHeight, 200) + "px";
+});
+
+// ─── Models ───
+async function loadModels() {
+  try {
+    const res = await fetch(`${API}/api/tags`);
+    const data = await res.json();
+    modelSelect.innerHTML = "";
+
+    if (!data.models || data.models.length === 0) {
+      modelSelect.innerHTML = '<option value="">no models found</option>';
+      setStatus("no models", "offline");
       return;
     }
 
-    messagesEl.innerHTML = messages.map(m => `
-      <div class="message ${m.role}">
-        <div class="role">${m.role}</div>
-        <div>${escapeHtml(m.content)}</div>
-      </div>
-    `).join("");
+    data.models.forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m.name;
+      opt.textContent = m.name;
+      modelSelect.appendChild(opt);
+    });
 
-    messagesEl.scrollTop = messagesEl.scrollHeight;
-  }
-
-  function escapeHtml(text) {
-    const div = document.createElement("div");
-    div.textContent = text;
-    return div.innerHTML;
-  }
-
-  // ─── Send message ───
-  async function send() {
-    const text = inputEl.value.trim();
-    if (!text || streaming) return;
-
-    const model = modelSelect.value;
-    if (!model) return;
-
-    messages.push({ role: "user", content: text });
-    messages.push({ role: "assistant", content: "" });
-    render();
-
-    inputEl.value = "";
-    inputEl.style.height = "auto";
-    streaming = true;
-    sendBtn.disabled = true;
-    statusEl.textContent = "thinking...";
-
-    try {
-      const res = await fetch(`${API}/api/chat`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model,
-          messages: messages.slice(0, -1).map(m => ({ role: m.role, content: m.content })),
-          stream: true
-        })
-      });
-
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        const chunk = decoder.decode(value, { stream: true });
-        for (const line of chunk.split("\n")) {
-          if (!line.trim()) continue;
-          try {
-            const json = JSON.parse(line);
-            if (json.message && json.message.content) {
-              messages[messages.length - 1].content += json.message.content;
-              render();
-            }
-          } catch {}
-        }
-      }
-    } catch (err) {
-      messages[messages.length - 1].content = `Error: ${err.message}`;
-      render();
-    }
-
-    streaming = false;
     sendBtn.disabled = false;
-    statusEl.textContent = "ready";
+    setStatus("ready", "ready");
+  } catch {
+    modelSelect.innerHTML = '<option value="">offline</option>';
+    setStatus("offline", "offline");
+  }
+}
+
+function setStatus(text, state) {
+  statusEl.textContent = text;
+  statusDot.className = "status-dot" + (state === "offline" ? " offline" : state === "loading" ? " loading" : "");
+}
+
+// ─── Chat management ───
+function getActiveChat() {
+  return chats.find(c => c.id === activeChatId);
+}
+
+function saveChats() {
+  localStorage.setItem("pocketllm_chats", JSON.stringify(chats));
+}
+
+function createChat() {
+  const chat = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    title: "New chat",
+    messages: [],
+    model: modelSelect.value,
+    created: Date.now()
+  };
+  chats.unshift(chat);
+  activeChatId = chat.id;
+  saveChats();
+  renderSidebar();
+  renderMessages();
+}
+
+function switchChat(id) {
+  activeChatId = id;
+  renderSidebar();
+  renderMessages();
+}
+
+function renderSidebar() {
+  if (chats.length === 0) {
+    chatList.innerHTML = '<div style="padding: 16px; color: var(--text-muted); font-size: 13px;">No conversations yet</div>';
+    return;
   }
 
-  // ─── Event listeners ───
-  sendBtn.addEventListener("click", send);
-  inputEl.addEventListener("keydown", e => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      send();
-    }
-  });
+  chatList.innerHTML = chats.map(c => `
+    <button class="chat-item ${c.id === activeChatId ? "active" : ""}" onclick="switchChat('${c.id}')">
+      ${escapeHtml(c.title)}
+    </button>
+  `).join("");
+}
 
-  // ─── Init ───
-  loadModels();
+window.switchChat = switchChat;
+
+// ─── Render messages ───
+function renderMessages() {
+  const chat = getActiveChat();
+  if (!chat || chat.messages.length === 0) {
+    messagesEl.innerHTML = `
+      <div class="empty-state">
+        <h2 class="logo">PocketLLM</h2>
+        <p class="sub">Your AI lives on a USB stick</p>
+      </div>`;
+    return;
+  }
+
+  messagesEl.innerHTML = chat.messages.map(m => `
+    <div class="message ${m.role}">
+      <div class="message-inner">
+        <div class="role-label">${m.role}</div>
+        <div class="content">${m.role === "user" ? escapeHtml(m.content) : renderMarkdown(m.content)}</div>
+      </div>
+    </div>
+  `).join("");
+
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function escapeHtml(text) {
+  const d = document.createElement("div");
+  d.textContent = text;
+  return d.innerHTML;
+}
+
+// ─── Send ───
+async function send() {
+  const text = inputEl.value.trim();
+  if (!text || streaming) return;
+
+  const model = modelSelect.value;
+  if (!model) return;
+
+  // Create chat if needed
+  if (!activeChatId) createChat();
+  const chat = getActiveChat();
+  chat.model = model;
+
+  // Set title from first message
+  if (chat.messages.length === 0) {
+    chat.title = text.length > 40 ? text.slice(0, 40) + "\u2026" : text;
+  }
+
+  chat.messages.push({ role: "user", content: text });
+  chat.messages.push({ role: "assistant", content: "" });
+  saveChats();
+  renderMessages();
+  renderSidebar();
+
+  inputEl.value = "";
+  inputEl.style.height = "auto";
+  streaming = true;
+  sendBtn.disabled = true;
+  setStatus("thinking...", "loading");
+
+  try {
+    const res = await fetch(`${API}/api/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model,
+        messages: chat.messages.slice(0, -1).map(m => ({ role: m.role, content: m.content })),
+        stream: true
+      })
+    });
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop();
+
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        try {
+          const json = JSON.parse(line);
+          if (json.message && json.message.content) {
+            chat.messages[chat.messages.length - 1].content += json.message.content;
+            renderMessages();
+          }
+        } catch {}
+      }
+    }
+
+    saveChats();
+  } catch (err) {
+    chat.messages[chat.messages.length - 1].content = `Error: ${err.message}`;
+    renderMessages();
+  }
+
+  streaming = false;
+  sendBtn.disabled = false;
+  setStatus("ready", "ready");
+}
+
+// ─── Events ───
+sendBtn.addEventListener("click", send);
+inputEl.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    send();
+  }
+});
+
+newChatBtn.addEventListener("click", () => {
+  createChat();
+  inputEl.focus();
+});
+
+// ─── Skills loader ───
+async function loadSkills() {
+  try {
+    const res = await fetch("skills/manifest.json");
+    if (!res.ok) return;
+    const manifest = await res.json();
+    for (const skill of manifest.skills || []) {
+      const script = document.createElement("script");
+      script.src = `skills/${skill.entry}`;
+      document.body.appendChild(script);
+    }
+  } catch {}
+}
+
+// ─── Init ───
+loadModels();
+renderSidebar();
+if (chats.length > 0) {
+  activeChatId = chats[0].id;
+  renderSidebar();
+  renderMessages();
+}
+loadSkills();
 </script>
 
 </body>

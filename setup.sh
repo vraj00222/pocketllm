@@ -12,51 +12,71 @@ echo ""
 
 # ─── Create directory structure ───
 mkdir -p "$USB_DIR"/{bin,models,context,ui,config}
+mkdir -p "$USB_DIR/bin/lib"
 
-# ─── Download Ollama binary ───
-OLLAMA_VERSION="v0.6.2"
-BASE_URL="https://github.com/ollama/ollama/releases/download/$OLLAMA_VERSION"
+# ─── Install Ollama runtime ───
+install_darwin() {
+  local BIN_DIR="$USB_DIR/bin"
 
-download_binary() {
-  local os="$1"
-  local target="$2"
+  # Check if Ollama.app is installed locally — copy from there (fastest)
+  if [ -d "/Applications/Ollama.app/Contents/Resources" ]; then
+    local SRC="/Applications/Ollama.app/Contents/Resources"
+    echo "Found Ollama.app — copying runtime..."
 
-  if [ -f "$target" ]; then
-    echo "Binary already exists: $target"
+    cp -f "$SRC/ollama" "$BIN_DIR/ollama-darwin"
+    chmod +x "$BIN_DIR/ollama-darwin"
+
+    # Copy inference libraries (required for GPU acceleration)
+    cp -f "$SRC"/libggml-base*.dylib "$BIN_DIR/lib/" 2>/dev/null || true
+    cp -f "$SRC"/libggml-cpu*.so "$BIN_DIR/lib/" 2>/dev/null || true
+    cp -Rf "$SRC"/mlx_metal_v3 "$BIN_DIR/lib/" 2>/dev/null || true
+    cp -Rf "$SRC"/mlx_metal_v4 "$BIN_DIR/lib/" 2>/dev/null || true
+
+    echo "Done — copied binary + GPU libraries."
     return
   fi
 
-  echo "Downloading Ollama $OLLAMA_VERSION for $os..."
-  curl -L --progress-bar "$BASE_URL/$os" -o "$target"
-  chmod +x "$target"
+  # Fallback: download from GitHub
+  if [ -f "$BIN_DIR/ollama-darwin" ]; then
+    echo "Binary already exists: $BIN_DIR/ollama-darwin"
+    return
+  fi
+
+  local OLLAMA_VERSION="v0.6.2"
+  local BASE_URL="https://github.com/ollama/ollama/releases/download/$OLLAMA_VERSION"
+  echo "Downloading Ollama $OLLAMA_VERSION..."
+  curl -L --progress-bar "$BASE_URL/ollama-darwin" -o "$BIN_DIR/ollama-darwin"
+  chmod +x "$BIN_DIR/ollama-darwin"
+  echo "Done."
+  echo "Note: GPU libraries not included — install Ollama.app and re-run setup for full performance."
+}
+
+install_linux() {
+  local BIN_DIR="$USB_DIR/bin"
+
+  if [ -f "$BIN_DIR/ollama-linux" ]; then
+    echo "Binary already exists: $BIN_DIR/ollama-linux"
+    return
+  fi
+
+  local OLLAMA_VERSION="v0.6.2"
+  local BASE_URL="https://github.com/ollama/ollama/releases/download/$OLLAMA_VERSION"
+  local SUFFIX="amd64"
+  if [ "$ARCH" = "aarch64" ] || [ "$ARCH" = "arm64" ]; then
+    SUFFIX="arm64"
+  fi
+
+  echo "Downloading Ollama $OLLAMA_VERSION for linux-$SUFFIX..."
+  curl -L --progress-bar "$BASE_URL/ollama-linux-$SUFFIX" -o "$BIN_DIR/ollama-linux"
+  chmod +x "$BIN_DIR/ollama-linux"
   echo "Done."
 }
 
 case "$OS" in
-  Darwin)
-    download_binary "ollama-darwin" "$USB_DIR/bin/ollama-darwin"
-    OLLAMA_BIN="$USB_DIR/bin/ollama-darwin"
-    ;;
-  Linux)
-    if [ "$ARCH" = "aarch64" ] || [ "$ARCH" = "arm64" ]; then
-      download_binary "ollama-linux-arm64" "$USB_DIR/bin/ollama-linux"
-    else
-      download_binary "ollama-linux-amd64" "$USB_DIR/bin/ollama-linux"
-    fi
-    OLLAMA_BIN="$USB_DIR/bin/ollama-linux"
-    ;;
-  *)
-    echo "Error: Unsupported OS: $OS"
-    exit 1
-    ;;
+  Darwin) install_darwin ;;
+  Linux)  install_linux ;;
+  *)      echo "Error: Unsupported OS: $OS"; exit 1 ;;
 esac
-
-# ─── Download both platforms if requested ───
-if [ "${1:-}" = "--all-platforms" ]; then
-  echo "Downloading binaries for all platforms..."
-  download_binary "ollama-darwin" "$USB_DIR/bin/ollama-darwin"
-  download_binary "ollama-linux-amd64" "$USB_DIR/bin/ollama-linux"
-fi
 
 # ─── Write default config if not present ───
 if [ ! -f "$USB_DIR/config/settings.json" ]; then
@@ -87,7 +107,7 @@ EOF
 fi
 
 # ─── Optional: pull a model ───
-if [ -n "${1:-}" ] && [ "$1" != "--all-platforms" ]; then
+if [ -n "${1:-}" ]; then
   MODEL="$1"
   echo ""
   echo "Pulling model: $MODEL"
@@ -97,23 +117,16 @@ if [ -n "${1:-}" ] && [ "$1" != "--all-platforms" ]; then
   export OLLAMA_MODELS="$USB_DIR/models"
   export OLLAMA_HOME="$USB_DIR/config"
 
+  case "$OS" in
+    Darwin) OLLAMA_BIN="$USB_DIR/bin/ollama-darwin" ;;
+    Linux)  OLLAMA_BIN="$USB_DIR/bin/ollama-linux" ;;
+  esac
+
   "$OLLAMA_BIN" serve &
   SETUP_PID=$!
   sleep 3
 
   "$OLLAMA_BIN" pull "$MODEL"
-
-  # Set as default model
-  if command -v python3 >/dev/null 2>&1; then
-    python3 -c "
-import json
-with open('$USB_DIR/config/settings.json', 'r') as f:
-    cfg = json.load(f)
-cfg['default_model'] = '$MODEL'
-with open('$USB_DIR/config/settings.json', 'w') as f:
-    json.dump(cfg, f, indent=2)
-" 2>/dev/null || true
-  fi
 
   kill "$SETUP_PID" 2>/dev/null
   wait "$SETUP_PID" 2>/dev/null || true

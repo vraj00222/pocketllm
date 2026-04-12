@@ -30,6 +30,12 @@ export OLLAMA_MODELS="$USB_DIR/models"
 export OLLAMA_HOME="$USB_DIR/config"
 export OLLAMA_HOST="127.0.0.1:11434"
 
+# Point to bundled GPU/inference libraries
+if [ -d "$USB_DIR/bin/lib" ]; then
+  export DYLD_LIBRARY_PATH="$USB_DIR/bin/lib:${DYLD_LIBRARY_PATH:-}"
+  export LD_LIBRARY_PATH="$USB_DIR/bin/lib:${LD_LIBRARY_PATH:-}"
+fi
+
 # ─── Find available port ───
 find_port() {
   local port="$1"

@@ -1,6 +1,7 @@
-# Ollama binaries (too large for git — downloaded via setup.sh)
+# Ollama runtime (downloaded via setup.sh)
 bin/ollama-darwin
 bin/ollama-linux
+bin/lib/
 
 # Model weights (multi-GB files)
 models/blobs/
