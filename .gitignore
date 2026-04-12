@@ -1,0 +1,18 @@
+# Ollama binaries (too large for git — downloaded via setup.sh)
+bin/ollama-darwin
+bin/ollama-linux
+
+# Model weights (multi-GB files)
+models/blobs/
+models/manifests/
+
+# Runtime generated
+ui/config.js
+
+# Chat history
+context/history.db
+context/vault.key
+
+# OS junk
+.DS_Store
+Thumbs.db

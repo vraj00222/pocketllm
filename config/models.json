@@ -1,0 +1,9 @@
+{
+  "recommended": [
+    { "name": "gemma4:e2b", "size_gb": 7.2, "ram_gb": 9, "context": "128K", "description": "Google Gemma 4 — lightweight, fast" },
+    { "name": "gemma4:e4b", "size_gb": 9.6, "ram_gb": 11, "context": "128K", "description": "Google Gemma 4 — best balance of quality and speed" },
+    { "name": "phi3:mini", "size_gb": 2.3, "ram_gb": 3, "context": "4K", "description": "Microsoft Phi-3 — tiny and quick" },
+    { "name": "mistral:7b", "size_gb": 4.1, "ram_gb": 5, "context": "32K", "description": "Mistral 7B — strong general-purpose" },
+    { "name": "llama3.1:8b", "size_gb": 4.7, "ram_gb": 6, "context": "128K", "description": "Meta Llama 3.1 — great all-rounder" }
+  ]
+}
