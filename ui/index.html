@@ -3,80 +3,105 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#09090b">
+  <meta name="theme-color" content="#0a0a0a">
   <title>PocketLLM</title>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     :root {
-      --bg: #09090b;
-      --surface: #18181b;
-      --surface-2: #27272a;
-      --border: #3f3f46;
-      --text: #fafafa;
-      --text-secondary: #a1a1aa;
-      --text-muted: #71717a;
-      --accent: #8b5cf6;
-      --accent-dim: #7c3aed;
-      --user-bg: #1e1b4b;
-      --user-border: #312e81;
-      --code-bg: #1c1c1c;
-      --code-border: #333;
-      --green: #22c55e;
-      --red: #ef4444;
-      --yellow: #eab308;
+      --bg: #0a0a0a;
+      --surface: #111111;
+      --surface-2: #1a1a1a;
+      --surface-3: #222222;
+      --border: rgba(255,255,255,0.08);
+      --border-hover: rgba(255,255,255,0.14);
+      --text: #ececec;
+      --text-secondary: #999;
+      --text-muted: #666;
+      --accent: #e2e2e2;
+      --accent-hover: #fff;
+      --green: #00d47b;
+      --red: #ff4d4d;
+      --yellow: #ffb800;
+      --code-bg: #161616;
+      --code-border: rgba(255,255,255,0.06);
+      --msg-user: #0a0a0a;
+      --msg-ai: #111111;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--text);
       height: 100vh;
       display: flex;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
     }
+
+    /* ─── Scrollbar ─── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.14); }
 
     /* ─── Sidebar ─── */
     #sidebar {
-      width: 260px;
+      width: 240px;
       background: var(--surface);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
+      transition: width 0.3s var(--ease);
     }
 
     .sidebar-header {
-      padding: 16px;
-      border-bottom: 1px solid var(--border);
+      padding: 20px 16px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
 
     .sidebar-header h1 {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.3px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
     }
 
     #new-chat-btn {
-      background: var(--accent);
-      color: white;
-      border: none;
-      border-radius: 6px;
-      padding: 6px 12px;
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 500;
+      font-family: inherit;
       cursor: pointer;
-      transition: background 0.15s;
+      transition: all 0.2s var(--ease);
     }
 
-    #new-chat-btn:hover { background: var(--accent-dim); }
+    #new-chat-btn:hover {
+      background: var(--surface-2);
+      border-color: var(--border-hover);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    #new-chat-btn:active { transform: translateY(0); }
 
     #chat-list {
       flex: 1;
       overflow-y: auto;
-      padding: 8px;
+      padding: 4px 8px;
     }
 
     .chat-item {
@@ -85,41 +110,61 @@
       padding: 10px 12px;
       border: none;
       background: none;
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       font-size: 13px;
       font-family: inherit;
-      color: var(--text-secondary);
+      color: var(--text-muted);
       cursor: pointer;
-      margin-bottom: 2px;
+      margin-bottom: 1px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       text-align: left;
-      transition: background 0.1s;
+      transition: all 0.15s var(--ease);
+      position: relative;
     }
 
-    .chat-item:hover { background: var(--surface-2); }
-    .chat-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .chat-item:hover { background: var(--surface-2); color: var(--text-secondary); }
+    .chat-item:focus-visible { outline: 1px solid var(--text-muted); outline-offset: -1px; }
     .chat-item.active { background: var(--surface-2); color: var(--text); }
+    .chat-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2px;
+      height: 16px;
+      background: var(--text);
+      border-radius: 1px;
+    }
 
     .sidebar-footer {
-      padding: 12px 16px;
+      padding: 12px 16px 16px;
       border-top: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
 
     #model-select {
       width: 100%;
       background: var(--bg);
-      color: var(--text);
+      color: var(--text-secondary);
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       padding: 8px 10px;
-      font-size: 13px;
+      font-size: 12px;
+      font-family: inherit;
       cursor: pointer;
+      transition: border-color 0.15s;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
     }
+
+    #model-select:hover { border-color: var(--border-hover); }
 
     .status-bar {
       display: flex;
@@ -130,28 +175,34 @@
     }
 
     .status-dot {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
       background: var(--green);
+      transition: background 0.3s;
     }
 
     .status-dot.offline { background: var(--red); }
-    .status-dot.loading { background: var(--yellow); }
+    .status-dot.loading { background: var(--yellow); animation: blink 1s ease-in-out infinite; }
 
-    /* ─── Main chat area ─── */
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* ─── Main ─── */
     #main {
       flex: 1;
       display: flex;
       flex-direction: column;
       min-width: 0;
+      background: var(--bg);
     }
 
     /* ─── Messages ─── */
     #messages {
       flex: 1;
       overflow-y: auto;
-      padding: 24px 0;
       scroll-behavior: smooth;
     }
 
@@ -161,66 +212,124 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 12px;
+      opacity: 0;
+      animation: fadeIn 0.6s var(--ease) 0.1s forwards;
+    }
+
+    .empty-state .logo {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+
+    .empty-state .sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .empty-state .usb-icon {
+      width: 48px;
+      height: 48px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
       color: var(--text-muted);
     }
 
-    .empty-state .logo { font-size: 32px; font-weight: 700; letter-spacing: -1px; }
-    .empty-state .sub { font-size: 14px; }
-
-    .message {
-      padding: 20px 0;
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    .message.user { background: transparent; }
-    .message.assistant { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .message {
+      opacity: 0;
+      animation: msgIn 0.3s var(--ease) forwards;
+    }
+
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.user {
+      background: var(--msg-user);
+      padding: 24px 0 8px;
+    }
+
+    .message.assistant {
+      background: var(--msg-ai);
+      padding: 8px 0 24px;
+    }
 
     .message-inner {
-      max-width: 768px;
+      max-width: 680px;
       margin: 0 auto;
       padding: 0 24px;
     }
 
     .message .role-label {
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
-      margin-bottom: 8px;
-      color: var(--text-muted);
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .message.user .role-label { color: var(--accent); }
+    .message.user .role-label { color: var(--text-secondary); }
+    .message.assistant .role-label { color: var(--text-muted); }
+
+    .role-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+    }
+
+    .message.user .role-icon { background: var(--surface-3); }
+    .message.assistant .role-icon { background: var(--surface-2); border: 1px solid var(--border); }
 
     .message .content {
-      font-size: 14.5px;
-      line-height: 1.7;
+      font-size: 14px;
+      line-height: 1.75;
       word-wrap: break-word;
       overflow-wrap: break-word;
+      color: var(--text);
     }
 
-    /* ─── Markdown rendering ─── */
-    .content p { margin-bottom: 12px; }
+    /* ─── Markdown ─── */
+    .content p { margin-bottom: 14px; }
     .content p:last-child { margin-bottom: 0; }
-
-    .content strong { font-weight: 600; }
+    .content strong { font-weight: 600; color: #fff; }
     .content em { font-style: italic; }
 
     .content code {
       background: var(--code-bg);
       border: 1px solid var(--code-border);
-      border-radius: 4px;
-      padding: 2px 6px;
-      font-size: 13px;
-      font-family: "SF Mono", "Fira Code", "Cascadia Code", monospace;
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 12.5px;
+      font-family: 'SF Mono', 'JetBrains Mono', 'Fira Code', monospace;
+      color: #ccc;
     }
 
     .content pre {
       background: var(--code-bg);
       border: 1px solid var(--code-border);
-      border-radius: 8px;
-      padding: 16px;
-      margin: 12px 0;
+      border-radius: var(--radius);
+      padding: 18px;
+      margin: 14px 0;
       overflow-x: auto;
       position: relative;
     }
@@ -229,163 +338,162 @@
       background: none;
       border: none;
       padding: 0;
-      font-size: 13px;
-      line-height: 1.5;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #ccc;
     }
 
     .copy-btn {
       position: absolute;
-      top: 8px;
-      right: 8px;
-      background: var(--surface-2);
+      top: 10px;
+      right: 10px;
+      background: var(--surface-3);
       color: var(--text-muted);
       border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 4px 8px;
+      border-radius: 6px;
+      padding: 4px 10px;
       font-size: 11px;
+      font-family: inherit;
       cursor: pointer;
       opacity: 0;
-      transition: opacity 0.15s;
+      transition: all 0.2s var(--ease);
     }
 
     .content pre:hover .copy-btn { opacity: 1; }
-    .copy-btn:hover { color: var(--text); }
+    .copy-btn:hover { color: var(--text); background: var(--surface-2); transform: translateY(-1px); }
+    .copy-btn:active { transform: translateY(0); }
 
-    .content ul, .content ol { margin: 8px 0 8px 20px; }
-    .content li { margin-bottom: 4px; line-height: 1.6; }
+    .content ul, .content ol { margin: 10px 0 10px 20px; }
+    .content li { margin-bottom: 6px; line-height: 1.7; }
+    .content li::marker { color: var(--text-muted); }
 
-    .content h1, .content h2, .content h3 {
-      margin: 16px 0 8px 0;
-      font-weight: 600;
-    }
-    .content h1 { font-size: 20px; }
-    .content h2 { font-size: 17px; }
-    .content h3 { font-size: 15px; }
+    .content h1, .content h2, .content h3 { margin: 20px 0 10px 0; font-weight: 600; color: #fff; }
+    .content h1 { font-size: 18px; }
+    .content h2 { font-size: 16px; }
+    .content h3 { font-size: 14px; }
 
-    .content hr {
-      border: none;
-      border-top: 1px solid var(--border);
-      margin: 16px 0;
-    }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
 
     .content blockquote {
-      border-left: 3px solid var(--accent);
-      padding-left: 12px;
+      border-left: 2px solid var(--text-muted);
+      padding-left: 14px;
       color: var(--text-secondary);
-      margin: 8px 0;
+      margin: 10px 0;
+      font-style: italic;
     }
 
-    /* ─── Thinking indicator ─── */
-    .thinking {
-      display: inline-flex;
-      gap: 4px;
-      padding: 4px 0;
-    }
+    /* ─── Thinking ─── */
+    .thinking { display: inline-flex; gap: 5px; padding: 6px 0; }
 
     .thinking span {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
       background: var(--text-muted);
       border-radius: 50%;
-      animation: pulse 1.4s ease-in-out infinite;
+      animation: think 1.4s ease-in-out infinite;
     }
 
-    .thinking span:nth-child(2) { animation-delay: 0.2s; }
-    .thinking span:nth-child(3) { animation-delay: 0.4s; }
+    .thinking span:nth-child(2) { animation-delay: 0.15s; }
+    .thinking span:nth-child(3) { animation-delay: 0.3s; }
 
-    @keyframes pulse {
-      0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
-      40% { opacity: 1; transform: scale(1); }
+    @keyframes think {
+      0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+      40% { opacity: 1; transform: scale(1.1); }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .thinking span { animation: none; opacity: 0.6; }
-      * { scroll-behavior: auto !important; transition-duration: 0s !important; }
+      .thinking span { animation: none; opacity: 0.5; }
+      .message { animation: none; opacity: 1; }
+      .empty-state { animation: none; opacity: 1; }
+      * { scroll-behavior: auto !important; transition-duration: 0.01s !important; }
     }
 
     /* ─── Input ─── */
     #input-area {
-      padding: 16px 24px 24px;
+      padding: 0 24px 28px;
       background: var(--bg);
       touch-action: manipulation;
     }
 
     #input-wrap {
-      max-width: 768px;
+      max-width: 680px;
       margin: 0 auto;
       display: flex;
-      gap: 10px;
+      gap: 8px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 4px 4px 4px 16px;
+      border-radius: 16px;
+      padding: 6px 6px 6px 18px;
       align-items: flex-end;
-      transition: border-color 0.15s;
+      transition: all 0.2s var(--ease);
     }
 
-    #input-wrap:focus-within { border-color: var(--accent); }
+    #input-wrap:focus-within {
+      border-color: var(--border-hover);
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.03);
+    }
 
     #input {
       flex: 1;
       background: transparent;
       color: var(--text);
       border: none;
-      padding: 10px 0;
+      padding: 8px 0;
       font-size: 14px;
       font-family: inherit;
       resize: none;
-      min-height: 24px;
-      max-height: 200px;
+      min-height: 22px;
+      max-height: 180px;
       line-height: 1.5;
     }
 
-    #input:focus { outline: none; } /* parent #input-wrap uses :focus-within for visible indicator */
+    #input:focus { outline: none; }
     #input::placeholder { color: var(--text-muted); }
 
     #send-btn {
       background: var(--accent);
-      color: white;
+      color: var(--bg);
       border: none;
-      border-radius: 8px;
-      width: 36px;
-      height: 36px;
+      border-radius: 10px;
+      width: 34px;
+      height: 34px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background 0.15s;
+      transition: all 0.2s var(--ease);
     }
 
-    #send-btn:hover { background: var(--accent-dim); }
-    #send-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    #send-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-
-    #send-btn svg { width: 16px; height: 16px; }
+    #send-btn:hover { background: var(--accent-hover); transform: scale(1.05); }
+    #send-btn:active { transform: scale(0.95); }
+    #send-btn:focus-visible { outline: 2px solid var(--text-muted); outline-offset: 2px; }
+    #send-btn:disabled { opacity: 0.15; cursor: not-allowed; transform: none; }
+    #send-btn svg { width: 15px; height: 15px; }
 
     .input-hint {
-      max-width: 768px;
-      margin: 6px auto 0;
+      max-width: 680px;
+      margin: 8px auto 0;
       font-size: 11px;
       color: var(--text-muted);
       text-align: center;
+      opacity: 0.5;
     }
 
     /* ─── Responsive ─── */
     @media (max-width: 768px) {
       #sidebar { display: none; }
       .message-inner { padding: 0 16px; }
-      #input-area { padding: 12px 16px 16px; }
+      #input-area { padding: 0 16px 20px; }
     }
   </style>
 </head>
 <body>
 
-<!-- Sidebar -->
 <div id="sidebar">
   <div class="sidebar-header">
     <h1>PocketLLM</h1>
-    <button id="new-chat-btn">+ New</button>
+    <button id="new-chat-btn">New chat</button>
   </div>
   <div id="chat-list"></div>
   <div class="sidebar-footer">
@@ -397,10 +505,12 @@
   </div>
 </div>
 
-<!-- Main -->
 <div id="main">
   <div id="messages">
     <div class="empty-state">
+      <div class="usb-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><circle cx="12" cy="14" r="3"/></svg>
+      </div>
       <h2 class="logo">PocketLLM</h2>
       <p class="sub">Your AI lives on a USB stick</p>
     </div>
@@ -408,9 +518,9 @@
 
   <div id="input-area">
     <div id="input-wrap">
-      <textarea id="input" rows="1" placeholder="Message PocketLLM..." autofocus aria-label="Chat message"></textarea>
+      <textarea id="input" rows="1" placeholder="Ask anything..." autofocus aria-label="Chat message"></textarea>
       <button id="send-btn" disabled aria-label="Send message">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.478 2.404a.75.75 0 0 0-.926.941l2.432 7.905H13.5a.75.75 0 0 1 0 1.5H4.984l-2.432 7.905a.75.75 0 0 0 .926.94 60.519 60.519 0 0 0 18.445-8.986.75.75 0 0 0 0-1.218A60.517 60.517 0 0 0 3.478 2.404Z"/></svg>
       </button>
     </div>
     <div class="input-hint">Enter to send &middot; Shift+Enter for new line</div>
@@ -431,52 +541,34 @@ const statusDot = $("status-dot");
 const chatList = $("chat-list");
 const newChatBtn = $("new-chat-btn");
 
-// ─── State ───
 let chats = JSON.parse(localStorage.getItem("pocketllm_chats") || "[]");
 let activeChatId = null;
 let streaming = false;
 
-// ─── Markdown parser (lightweight, no dependencies) ───
+// ─── Markdown ───
 function renderMarkdown(text) {
-  // Escape HTML first
   let html = text
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 
-  // Code blocks: ```lang\ncode\n```
   html = html.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
     const id = "cb-" + Math.random().toString(36).slice(2, 8);
     return `<pre><button class="copy-btn" onclick="copyCode('${id}')">Copy</button><code id="${id}">${code.trim()}</code></pre>`;
   });
 
-  // Inline code
   html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
-
-  // Headers
   html = html.replace(/^### (.+)$/gm, "<h3>$1</h3>");
   html = html.replace(/^## (.+)$/gm, "<h2>$1</h2>");
   html = html.replace(/^# (.+)$/gm, "<h1>$1</h1>");
-
-  // Bold and italic
   html = html.replace(/\*\*\*(.+?)\*\*\*/g, "<strong><em>$1</em></strong>");
   html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
   html = html.replace(/\*(.+?)\*/g, "<em>$1</em>");
-
-  // Blockquotes
   html = html.replace(/^&gt; (.+)$/gm, "<blockquote>$1</blockquote>");
-
-  // Horizontal rules
   html = html.replace(/^---$/gm, "<hr>");
-
-  // Unordered lists
   html = html.replace(/^[\-\*] (.+)$/gm, "<li>$1</li>");
   html = html.replace(/((?:<li>.*<\/li>\n?)+)/g, "<ul>$1</ul>");
-
-  // Ordered lists
   html = html.replace(/^\d+\. (.+)$/gm, "<li>$1</li>");
-
-  // Paragraphs — wrap remaining loose text lines
   html = html.replace(/^(?!<[hupbol]|<li|<block|<hr|<pre)(.+)$/gm, "<p>$1</p>");
 
   return html;
@@ -491,10 +583,10 @@ window.copyCode = function(id) {
   setTimeout(() => btn.textContent = "Copy", 1500);
 };
 
-// ─── Auto-resize textarea ───
+// ─── Textarea resize ───
 inputEl.addEventListener("input", () => {
   inputEl.style.height = "auto";
-  inputEl.style.height = Math.min(inputEl.scrollHeight, 200) + "px";
+  inputEl.style.height = Math.min(inputEl.scrollHeight, 180) + "px";
 });
 
 // ─── Models ───
@@ -505,7 +597,7 @@ async function loadModels() {
     modelSelect.innerHTML = "";
 
     if (!data.models || data.models.length === 0) {
-      modelSelect.innerHTML = '<option value="">no models found</option>';
+      modelSelect.innerHTML = '<option value="">No models found</option>';
       setStatus("no models", "offline");
       return;
     }
@@ -520,7 +612,7 @@ async function loadModels() {
     sendBtn.disabled = false;
     setStatus("ready", "ready");
   } catch {
-    modelSelect.innerHTML = '<option value="">offline</option>';
+    modelSelect.innerHTML = '<option value="">Offline</option>';
     setStatus("offline", "offline");
   }
 }
@@ -531,13 +623,8 @@ function setStatus(text, state) {
 }
 
 // ─── Chat management ───
-function getActiveChat() {
-  return chats.find(c => c.id === activeChatId);
-}
-
-function saveChats() {
-  localStorage.setItem("pocketllm_chats", JSON.stringify(chats));
-}
+function getActiveChat() { return chats.find(c => c.id === activeChatId); }
+function saveChats() { localStorage.setItem("pocketllm_chats", JSON.stringify(chats)); }
 
 function createChat() {
   const chat = {
@@ -562,7 +649,7 @@ function switchChat(id) {
 
 function renderSidebar() {
   if (chats.length === 0) {
-    chatList.innerHTML = '<div style="padding: 16px; color: var(--text-muted); font-size: 13px;">No conversations yet</div>';
+    chatList.innerHTML = '<div style="padding: 20px 12px; color: var(--text-muted); font-size: 12px;">No conversations yet</div>';
     return;
   }
 
@@ -575,22 +662,27 @@ function renderSidebar() {
 
 window.switchChat = switchChat;
 
-// ─── Render messages ───
 function renderMessages() {
   const chat = getActiveChat();
   if (!chat || chat.messages.length === 0) {
     messagesEl.innerHTML = `
       <div class="empty-state">
+        <div class="usb-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><circle cx="12" cy="14" r="3"/></svg>
+        </div>
         <h2 class="logo">PocketLLM</h2>
         <p class="sub">Your AI lives on a USB stick</p>
       </div>`;
     return;
   }
 
-  messagesEl.innerHTML = chat.messages.map(m => `
-    <div class="message ${m.role}">
+  messagesEl.innerHTML = chat.messages.map((m, i) => `
+    <div class="message ${m.role}" style="animation-delay: ${Math.min(i * 0.05, 0.3)}s">
       <div class="message-inner">
-        <div class="role-label">${m.role}</div>
+        <div class="role-label">
+          <span class="role-icon">${m.role === "user" ? "U" : "AI"}</span>
+          ${m.role === "user" ? "You" : "Assistant"}
+        </div>
         <div class="content">${m.role === "user" ? escapeHtml(m.content) : renderMarkdown(m.content)}</div>
       </div>
     </div>
@@ -613,14 +705,12 @@ async function send() {
   const model = modelSelect.value;
   if (!model) return;
 
-  // Create chat if needed
   if (!activeChatId) createChat();
   const chat = getActiveChat();
   chat.model = model;
 
-  // Set title from first message
   if (chat.messages.length === 0) {
-    chat.title = text.length > 40 ? text.slice(0, 40) + "\u2026" : text;
+    chat.title = text.length > 36 ? text.slice(0, 36) + "\u2026" : text;
   }
 
   chat.messages.push({ role: "user", content: text });
@@ -633,7 +723,7 @@ async function send() {
   inputEl.style.height = "auto";
   streaming = true;
   sendBtn.disabled = true;
-  setStatus("thinking...", "loading");
+  setStatus("generating\u2026", "loading");
 
   try {
     const res = await fetch(`${API}/api/chat`, {
@@ -695,7 +785,7 @@ newChatBtn.addEventListener("click", () => {
   inputEl.focus();
 });
 
-// ─── Skills loader ───
+// ─── Skills ───
 async function loadSkills() {
   try {
     const res = await fetch("skills/manifest.json");
