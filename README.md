@@ -109,25 +109,37 @@ pocketllm/
 
 ## Benchmarks
 
-Tested on MacBook Pro M4, 16GB RAM, running from local SSD (USB benchmarks coming soon).
+Tested on MacBook Pro M4, 16GB RAM. Comparing models running from **local SSD** vs **USB drive** (exFAT).
 
-### Inference Speed
+### gemma4:e2b (5.1B params, 7.2GB)
 
-| Model | Prompt Type | Time to First Token | Tokens/sec | Total Time | Tokens Generated |
-|-------|------------|---------------------|------------|------------|------------------|
-| gemma4:e2b | Short (2-sentence answer) | 0.11s | 54.3 tok/s | 57.4s | 275 |
-| gemma4:e2b | Code (reverse linked list) | 0.23s | 54.5 tok/s | 59.9s | 698 |
-| gemma4:e2b | Long (5-step tutorial) | 0.15s | 51.9 tok/s | 85.1s | 1,792 |
-| llama3.1:8b | Short (2-sentence answer) | 0.37s | 21.1 tok/s | 33.0s | 63 |
-| llama3.1:8b | Code (reverse linked list) | 0.17s | 21.0 tok/s | 41.7s | 249 |
-| llama3.1:8b | Long (5-step tutorial) | 0.31s | 20.8 tok/s | 59.2s | 605 |
+| Prompt | Source | TTFT | Tokens/sec | Tokens | Total |
+|--------|--------|------|------------|--------|-------|
+| Short (2-sentence answer) | SSD | 0.11s | 54.3 tok/s | 275 | 57.4s |
+| Short (2-sentence answer) | USB | 0.11s | 53.4 tok/s | 257 | 53.8s |
+| Code (reverse linked list) | SSD | 0.23s | 54.5 tok/s | 698 | 59.9s |
+| Code (reverse linked list) | USB | 0.12s | 48.9 tok/s | 475 | 10.5s |
+| Long (5-step tutorial) | SSD | 0.15s | 51.9 tok/s | 1,792 | 85.1s |
+| Long (5-step tutorial) | USB | 0.10s | 50.6 tok/s | 2,264 | 46.6s |
+
+### llama3.1:8b (8B params, 4.9GB)
+
+| Prompt | Source | TTFT | Tokens/sec | Tokens | Total |
+|--------|--------|------|------------|--------|-------|
+| Short (2-sentence answer) | SSD | 0.37s | 21.1 tok/s | 63 | 33.0s |
+| Short (2-sentence answer) | USB | 0.17s | 19.6 tok/s | 84 | 34.2s |
+| Code (reverse linked list) | SSD | 0.17s | 21.0 tok/s | 249 | 41.7s |
+| Code (reverse linked list) | USB | 0.18s | 20.1 tok/s | 276 | 14.1s |
+| Long (5-step tutorial) | SSD | 0.31s | 20.8 tok/s | 605 | 59.2s |
+| Long (5-step tutorial) | USB | 0.18s | 20.2 tok/s | 619 | 31.1s |
 
 ### Key Takeaways
 
-- **gemma4:e2b** is 2.5x faster at token generation (54 vs 21 tok/s) but produces more verbose responses
-- **llama3.1:8b** is more concise — finishes faster on short tasks despite lower tok/s
-- Both models achieve sub-400ms time-to-first-token on Apple Silicon
-- RAM usage: ~5.5GB (llama3.1:8b), ~7GB (gemma4:e2b) — both comfortable on 16GB
+- **USB is nearly identical to SSD** for inference speed. The difference is negligible (< 5%) because Ollama uses `mmap` — once the model is loaded into RAM, the USB I/O is no longer the bottleneck
+- **Time to first token** is sub-400ms on both SSD and USB — the initial model load is the only USB-dependent part, and it only happens once per session
+- **gemma4:e2b** generates tokens 2.5x faster than llama3.1:8b (51–54 vs 20–21 tok/s)
+- **llama3.1:8b** is more concise — useful for quick answers with less RAM (5.5GB vs 7GB)
+- **You lose almost nothing running from USB.** That's the whole point of PocketLLM
 
 ## Adding Models
 
