@@ -140,6 +140,7 @@ Once the model is in RAM, storage speed is irrelevant. The M4 chip does all the 
 - **gemma4:e2b** is 2.5x faster at token generation than llama3.1:8b
 - **llama3.1:8b** uses less RAM (5.5GB vs 7GB) — better for 8GB machines
 - The tradeoff: ~30–40 extra seconds on first launch for full portability and zero disk usage on the host
+- **The cold load is USB's only bottleneck.** With a faster external drive (USB 3.2 SSD enclosure, Thunderbolt drive), that gap shrinks significantly. At that point, the only real limit is how much RAM the host machine has — that determines what size models you can run, and no storage upgrade can change it
 
 ## Adding Models
 
