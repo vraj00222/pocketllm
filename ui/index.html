@@ -44,7 +44,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ─── Scrollbar ─── */
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
@@ -58,7 +57,6 @@
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
-      transition: width 0.3s var(--ease);
     }
 
     .sidebar-header {
@@ -89,20 +87,10 @@
       transition: all 0.2s var(--ease);
     }
 
-    #new-chat-btn:hover {
-      background: var(--surface-2);
-      border-color: var(--border-hover);
-      color: var(--text);
-      transform: translateY(-1px);
-    }
-
+    #new-chat-btn:hover { background: var(--surface-2); border-color: var(--border-hover); color: var(--text); transform: translateY(-1px); }
     #new-chat-btn:active { transform: translateY(0); }
 
-    #chat-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 4px 8px;
-    }
+    #chat-list { flex: 1; overflow-y: auto; padding: 4px 8px; }
 
     .chat-item {
       display: flex;
@@ -123,12 +111,7 @@
       gap: 6px;
     }
 
-    .chat-item .chat-title {
-      flex: 1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .chat-item .chat-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .chat-item .chat-delete {
       flex-shrink: 0;
@@ -150,7 +133,6 @@
 
     .chat-item:hover .chat-delete { opacity: 1; }
     .chat-delete:hover { background: var(--surface-3); color: var(--red); }
-
     .chat-item:hover { background: var(--surface-2); color: var(--text-secondary); }
     .chat-item:focus-visible { outline: 1px solid var(--text-muted); outline-offset: -1px; }
     .chat-item.active { background: var(--surface-2); color: var(--text); }
@@ -193,45 +175,18 @@
 
     #model-select:hover { border-color: var(--border-hover); }
 
-    .status-bar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      color: var(--text-muted);
-    }
+    .status-bar { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); }
 
-    .status-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--green);
-      transition: background 0.3s;
-    }
-
+    .status-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); transition: background 0.3s; }
     .status-dot.offline { background: var(--red); }
     .status-dot.loading { background: var(--yellow); animation: blink 1s ease-in-out infinite; }
 
-    @keyframes blink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.3; }
-    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
     /* ─── Main ─── */
-    #main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      background: var(--bg);
-    }
+    #main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg); }
 
-    /* ─── Messages ─── */
-    #messages {
-      flex: 1;
-      overflow-y: auto;
-      scroll-behavior: smooth;
-    }
+    #messages { flex: 1; overflow-y: auto; scroll-behavior: smooth; }
 
     .empty-state {
       height: 100%;
@@ -244,68 +199,38 @@
       animation: fadeIn 0.6s var(--ease) 0.1s forwards;
     }
 
-    .empty-state .logo {
-      font-size: 28px;
-      font-weight: 700;
-      letter-spacing: -0.5px;
-      color: var(--text);
-    }
-
-    .empty-state .sub {
-      font-size: 14px;
-      color: var(--text-muted);
-      font-weight: 400;
-    }
-
+    .empty-state .logo { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; color: var(--text); }
+    .empty-state .sub { font-size: 14px; color: var(--text-muted); }
     .empty-state .usb-icon {
-      width: 48px;
-      height: 48px;
+      width: 48px; height: 48px;
       border: 1px solid var(--border);
       border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 4px; color: var(--text-muted);
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .message { opacity: 0; animation: msgIn 0.3s var(--ease) forwards; }
+    @keyframes msgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .message.user { background: var(--msg-user); padding: 24px 0 8px; }
+    .message.assistant { background: var(--msg-ai); padding: 8px 0 24px; }
+
+    .message-inner { max-width: 680px; margin: 0 auto; padding: 0 24px; }
+
+    .msg-header {
       display: flex;
       align-items: center;
-      justify-content: center;
-      margin-bottom: 4px;
-      color: var(--text-muted);
+      justify-content: space-between;
+      margin-bottom: 10px;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .message {
-      opacity: 0;
-      animation: msgIn 0.3s var(--ease) forwards;
-    }
-
-    @keyframes msgIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .message.user {
-      background: var(--msg-user);
-      padding: 24px 0 8px;
-    }
-
-    .message.assistant {
-      background: var(--msg-ai);
-      padding: 8px 0 24px;
-    }
-
-    .message-inner {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    .message .role-label {
+    .role-label {
       font-size: 11px;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 1px;
-      margin-bottom: 10px;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -315,25 +240,62 @@
     .message.assistant .role-label { color: var(--text-muted); }
 
     .role-icon {
-      width: 18px;
-      height: 18px;
+      width: 18px; height: 18px;
       border-radius: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: flex; align-items: center; justify-content: center;
       font-size: 10px;
     }
 
     .message.user .role-icon { background: var(--surface-3); }
     .message.assistant .role-icon { background: var(--surface-2); border: 1px solid var(--border); }
 
-    .message .content {
-      font-size: 14px;
-      line-height: 1.75;
-      word-wrap: break-word;
-      overflow-wrap: break-word;
-      color: var(--text);
+    /* ─── Message actions ─── */
+    .msg-actions {
+      display: flex;
+      gap: 2px;
+      opacity: 0;
+      transition: opacity 0.15s;
     }
+
+    .message:hover .msg-actions { opacity: 1; }
+
+    .msg-action-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s var(--ease);
+    }
+
+    .msg-action-btn:hover { background: var(--surface-3); color: var(--text-secondary); }
+    .msg-action-btn svg { width: 14px; height: 14px; }
+
+    .message .content { font-size: 14px; line-height: 1.75; word-wrap: break-word; overflow-wrap: break-word; color: var(--text); }
+
+    /* ─── Thinking spinner ─── */
+    .thinking-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 4px 0;
+    }
+
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid var(--border);
+      border-top-color: var(--text-secondary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     /* ─── Markdown ─── */
     .content p { margin-bottom: 14px; }
@@ -361,19 +323,11 @@
       position: relative;
     }
 
-    .content pre code {
-      background: none;
-      border: none;
-      padding: 0;
-      font-size: 12.5px;
-      line-height: 1.6;
-      color: #ccc;
-    }
+    .content pre code { background: none; border: none; padding: 0; font-size: 12.5px; line-height: 1.6; color: #ccc; }
 
     .copy-btn {
       position: absolute;
-      top: 10px;
-      right: 10px;
+      top: 10px; right: 10px;
       background: var(--surface-3);
       color: var(--text-muted);
       border: 1px solid var(--border);
@@ -388,7 +342,6 @@
 
     .content pre:hover .copy-btn { opacity: 1; }
     .copy-btn:hover { color: var(--text); background: var(--surface-2); transform: translateY(-1px); }
-    .copy-btn:active { transform: translateY(0); }
 
     .content ul, .content ol { margin: 10px 0 10px 20px; }
     .content li { margin-bottom: 6px; line-height: 1.7; }
@@ -409,38 +362,81 @@
       font-style: italic;
     }
 
-    /* ─── Thinking ─── */
-    .thinking { display: inline-flex; gap: 5px; padding: 6px 0; }
-
-    .thinking span {
-      width: 5px;
-      height: 5px;
-      background: var(--text-muted);
-      border-radius: 50%;
-      animation: think 1.4s ease-in-out infinite;
+    /* ─── Tables ─── */
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 13px;
     }
 
-    .thinking span:nth-child(2) { animation-delay: 0.15s; }
-    .thinking span:nth-child(3) { animation-delay: 0.3s; }
-
-    @keyframes think {
-      0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
-      40% { opacity: 1; transform: scale(1.1); }
+    .content th, .content td {
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      text-align: left;
     }
+
+    .content th {
+      background: var(--surface-2);
+      font-weight: 600;
+      color: #fff;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .content td { color: var(--text-secondary); }
+    .content tr:hover td { background: rgba(255,255,255,0.02); }
+
+    /* ─── Edit prompt ─── */
+    .edit-area {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-hover);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      line-height: 1.5;
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .edit-area:focus { outline: none; border-color: var(--text-muted); }
+
+    .edit-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      justify-content: flex-end;
+    }
+
+    .edit-actions button {
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s var(--ease);
+      border: none;
+    }
+
+    .edit-save { background: var(--accent); color: var(--bg); }
+    .edit-save:hover { background: var(--accent-hover); }
+    .edit-cancel { background: var(--surface-3); color: var(--text-secondary); border: 1px solid var(--border) !important; }
+    .edit-cancel:hover { color: var(--text); }
 
     @media (prefers-reduced-motion: reduce) {
-      .thinking span { animation: none; opacity: 0.5; }
+      .spinner { animation: none; border-color: var(--text-muted); }
       .message { animation: none; opacity: 1; }
       .empty-state { animation: none; opacity: 1; }
       * { scroll-behavior: auto !important; transition-duration: 0.01s !important; }
     }
 
     /* ─── Input ─── */
-    #input-area {
-      padding: 0 24px 28px;
-      background: var(--bg);
-      touch-action: manipulation;
-    }
+    #input-area { padding: 0 24px 28px; background: var(--bg); touch-action: manipulation; }
 
     #input-wrap {
       max-width: 680px;
@@ -455,10 +451,7 @@
       transition: all 0.2s var(--ease);
     }
 
-    #input-wrap:focus-within {
-      border-color: var(--border-hover);
-      box-shadow: 0 0 0 3px rgba(255,255,255,0.03);
-    }
+    #input-wrap:focus-within { border-color: var(--border-hover); box-shadow: 0 0 0 3px rgba(255,255,255,0.03); }
 
     #input {
       flex: 1;
@@ -482,11 +475,8 @@
       color: var(--bg);
       border: none;
       border-radius: 10px;
-      width: 34px;
-      height: 34px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 34px; height: 34px;
+      display: flex; align-items: center; justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
       transition: all 0.2s var(--ease);
@@ -498,16 +488,8 @@
     #send-btn:disabled { opacity: 0.15; cursor: not-allowed; transform: none; }
     #send-btn svg { width: 15px; height: 15px; }
 
-    .input-hint {
-      max-width: 680px;
-      margin: 8px auto 0;
-      font-size: 11px;
-      color: var(--text-muted);
-      text-align: center;
-      opacity: 0.5;
-    }
+    .input-hint { max-width: 680px; margin: 8px auto 0; font-size: 11px; color: var(--text-muted); text-align: center; opacity: 0.5; }
 
-    /* ─── Responsive ─── */
     @media (max-width: 768px) {
       #sidebar { display: none; }
       .message-inner { padding: 0 16px; }
@@ -571,17 +553,45 @@ const newChatBtn = $("new-chat-btn");
 let chats = JSON.parse(localStorage.getItem("pocketllm_chats") || "[]");
 let activeChatId = null;
 let streaming = false;
+let streamEl = null; // direct DOM ref for streaming updates
 
-// ─── Markdown ───
+// ─── SVG icons ───
+const ICON = {
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+};
+
+// ─── Markdown with table support ───
 function renderMarkdown(text) {
   let html = text
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 
+  // Code blocks
   html = html.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
     const id = "cb-" + Math.random().toString(36).slice(2, 8);
     return `<pre><button class="copy-btn" onclick="copyCode('${id}')">Copy</button><code id="${id}">${code.trim()}</code></pre>`;
+  });
+
+  // Tables
+  html = html.replace(/((?:^\|.+\|$\n?)+)/gm, (block) => {
+    const rows = block.trim().split("\n").filter(r => r.trim());
+    if (rows.length < 2) return block;
+
+    const parseRow = r => r.split("|").slice(1, -1).map(c => c.trim());
+    const headers = parseRow(rows[0]);
+    const isSep = r => /^\|[\s\-:|]+\|$/.test(r.trim());
+    const dataStart = isSep(rows[1]) ? 2 : 1;
+
+    let t = "<table><thead><tr>" + headers.map(h => `<th>${h}</th>`).join("") + "</tr></thead><tbody>";
+    for (let i = dataStart; i < rows.length; i++) {
+      const cells = parseRow(rows[i]);
+      t += "<tr>" + cells.map(c => `<td>${c}</td>`).join("") + "</tr>";
+    }
+    t += "</tbody></table>";
+    return t;
   });
 
   html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
@@ -596,7 +606,7 @@ function renderMarkdown(text) {
   html = html.replace(/^[\-\*] (.+)$/gm, "<li>$1</li>");
   html = html.replace(/((?:<li>.*<\/li>\n?)+)/g, "<ul>$1</ul>");
   html = html.replace(/^\d+\. (.+)$/gm, "<li>$1</li>");
-  html = html.replace(/^(?!<[hupbol]|<li|<block|<hr|<pre)(.+)$/gm, "<p>$1</p>");
+  html = html.replace(/^(?!<[hupbol]|<li|<block|<hr|<pre|<table|<t[rhd])(.+)$/gm, "<p>$1</p>");
 
   return html;
 }
@@ -608,6 +618,55 @@ window.copyCode = function(id) {
   const btn = el.parentElement.querySelector(".copy-btn");
   btn.textContent = "Copied!";
   setTimeout(() => btn.textContent = "Copy", 1500);
+};
+
+window.copyMsg = function(idx) {
+  const chat = getActiveChat();
+  if (!chat) return;
+  navigator.clipboard.writeText(chat.messages[idx].content);
+  const btn = document.querySelector(`[data-copy-idx="${idx}"]`);
+  if (btn) { btn.innerHTML = ICON.check; setTimeout(() => btn.innerHTML = ICON.copy, 1500); }
+};
+
+window.editMsg = function(idx) {
+  const chat = getActiveChat();
+  if (!chat || streaming) return;
+  const msg = chat.messages[idx];
+  const contentEl = document.querySelector(`[data-content-idx="${idx}"]`);
+  if (!contentEl) return;
+
+  contentEl.innerHTML = `
+    <textarea class="edit-area">${escapeHtml(msg.content)}</textarea>
+    <div class="edit-actions">
+      <button class="edit-cancel" onclick="renderMessages()">Cancel</button>
+      <button class="edit-save" onclick="submitEdit(${idx})">Save & Submit</button>
+    </div>`;
+
+  const ta = contentEl.querySelector(".edit-area");
+  ta.focus();
+  ta.setSelectionRange(ta.value.length, ta.value.length);
+};
+
+window.submitEdit = function(idx) {
+  const chat = getActiveChat();
+  if (!chat) return;
+  const ta = document.querySelector(`[data-content-idx="${idx}"] .edit-area`);
+  if (!ta) return;
+
+  const newText = ta.value.trim();
+  if (!newText) return;
+
+  // Update message, remove everything after it, resend
+  chat.messages[idx].content = newText;
+  chat.messages = chat.messages.slice(0, idx + 1);
+  saveChats();
+  renderMessages();
+
+  // Resend
+  chat.messages.push({ role: "assistant", content: "" });
+  saveChats();
+  renderMessages();
+  doStream(chat);
 };
 
 // ─── Textarea resize ───
@@ -622,20 +681,17 @@ async function loadModels() {
     const res = await fetch(`${API}/api/tags`);
     const data = await res.json();
     modelSelect.innerHTML = "";
-
     if (!data.models || data.models.length === 0) {
       modelSelect.innerHTML = '<option value="">No models found</option>';
       setStatus("no models", "offline");
       return;
     }
-
     data.models.forEach(m => {
       const opt = document.createElement("option");
       opt.value = m.name;
       opt.textContent = m.name;
       modelSelect.appendChild(opt);
     });
-
     sendBtn.disabled = false;
     setStatus("ready", "ready");
   } catch {
@@ -674,12 +730,22 @@ function switchChat(id) {
   renderMessages();
 }
 
+function deleteChat(id) {
+  chats = chats.filter(c => c.id !== id);
+  if (activeChatId === id) activeChatId = chats.length > 0 ? chats[0].id : null;
+  saveChats();
+  renderSidebar();
+  renderMessages();
+}
+
+window.switchChat = switchChat;
+window.deleteChat = deleteChat;
+
 function renderSidebar() {
   if (chats.length === 0) {
     chatList.innerHTML = '<div style="padding: 20px 12px; color: var(--text-muted); font-size: 12px;">No conversations yet</div>';
     return;
   }
-
   chatList.innerHTML = chats.map(c => `
     <div class="chat-item ${c.id === activeChatId ? "active" : ""}" onclick="switchChat('${c.id}')">
       <span class="chat-title">${escapeHtml(c.title)}</span>
@@ -688,46 +754,71 @@ function renderSidebar() {
   `).join("");
 }
 
-window.switchChat = switchChat;
-
-function deleteChat(id) {
-  chats = chats.filter(c => c.id !== id);
-  if (activeChatId === id) {
-    activeChatId = chats.length > 0 ? chats[0].id : null;
-  }
-  saveChats();
-  renderSidebar();
-  renderMessages();
-}
-
-window.deleteChat = deleteChat;
-
 function renderMessages() {
+  streamEl = null;
   const chat = getActiveChat();
   if (!chat || chat.messages.length === 0) {
     messagesEl.innerHTML = `
       <div class="empty-state">
-        <div class="usb-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><circle cx="12" cy="14" r="3"/></svg>
-        </div>
+        <div class="usb-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><circle cx="12" cy="14" r="3"/></svg></div>
         <h2 class="logo">PocketLLM</h2>
         <p class="sub">Your AI lives on a USB stick</p>
       </div>`;
     return;
   }
 
-  messagesEl.innerHTML = chat.messages.map((m, i) => `
-    <div class="message ${m.role}" style="animation-delay: ${Math.min(i * 0.05, 0.3)}s">
-      <div class="message-inner">
-        <div class="role-label">
-          <span class="role-icon">${m.role === "user" ? "U" : "AI"}</span>
-          ${m.role === "user" ? "You" : "Assistant"}
-        </div>
-        <div class="content">${m.role === "user" ? escapeHtml(m.content) : renderMarkdown(m.content)}</div>
-      </div>
-    </div>
-  `).join("");
+  messagesEl.innerHTML = chat.messages.map((m, i) => {
+    const isLast = i === chat.messages.length - 1;
+    const isStreaming = streaming && isLast && m.role === "assistant";
+    const isEmpty = m.content === "";
 
+    let contentHtml;
+    if (m.role === "assistant" && isEmpty) {
+      contentHtml = `<div class="thinking-wrap"><div class="spinner"></div>Thinking\u2026</div>`;
+    } else if (m.role === "assistant") {
+      contentHtml = renderMarkdown(m.content);
+    } else {
+      contentHtml = escapeHtml(m.content);
+    }
+
+    const actions = !isStreaming ? `
+      <div class="msg-actions">
+        ${m.role === "user" ? `<button class="msg-action-btn" onclick="editMsg(${i})" aria-label="Edit">${ICON.edit}</button>` : ""}
+        <button class="msg-action-btn" data-copy-idx="${i}" onclick="copyMsg(${i})" aria-label="Copy">${ICON.copy}</button>
+      </div>` : "";
+
+    return `
+      <div class="message ${m.role}" style="animation-delay: ${Math.min(i * 0.05, 0.3)}s">
+        <div class="message-inner">
+          <div class="msg-header">
+            <div class="role-label">
+              <span class="role-icon">${m.role === "user" ? "U" : "AI"}</span>
+              ${m.role === "user" ? "You" : "Assistant"}
+            </div>
+            ${actions}
+          </div>
+          <div class="content" data-content-idx="${i}">${contentHtml}</div>
+        </div>
+      </div>`;
+  }).join("");
+
+  // Cache ref to last assistant content div for streaming updates
+  const lastMsg = chat.messages[chat.messages.length - 1];
+  if (streaming && lastMsg && lastMsg.role === "assistant") {
+    streamEl = document.querySelector(`[data-content-idx="${chat.messages.length - 1}"]`);
+  }
+
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+function updateStreamContent(chat) {
+  if (!streamEl) return;
+  const content = chat.messages[chat.messages.length - 1].content;
+  if (content === "") {
+    streamEl.innerHTML = `<div class="thinking-wrap"><div class="spinner"></div>Thinking\u2026</div>`;
+  } else {
+    streamEl.innerHTML = renderMarkdown(content);
+  }
   messagesEl.scrollTop = messagesEl.scrollHeight;
 }
 
@@ -737,33 +828,15 @@ function escapeHtml(text) {
   return d.innerHTML;
 }
 
-// ─── Send ───
-async function send() {
-  const text = inputEl.value.trim();
-  if (!text || streaming) return;
-
-  const model = modelSelect.value;
-  if (!model) return;
-
-  if (!activeChatId) createChat();
-  const chat = getActiveChat();
-  chat.model = model;
-
-  if (chat.messages.length === 0) {
-    chat.title = text.length > 36 ? text.slice(0, 36) + "\u2026" : text;
-  }
-
-  chat.messages.push({ role: "user", content: text });
-  chat.messages.push({ role: "assistant", content: "" });
-  saveChats();
-  renderMessages();
-  renderSidebar();
-
-  inputEl.value = "";
-  inputEl.style.height = "auto";
+// ─── Streaming ───
+async function doStream(chat) {
+  const model = chat.model || modelSelect.value;
   streaming = true;
   sendBtn.disabled = true;
   setStatus("generating\u2026", "loading");
+
+  // Render once to get the thinking spinner and cache streamEl
+  renderMessages();
 
   try {
     const res = await fetch(`${API}/api/chat`, {
@@ -794,7 +867,7 @@ async function send() {
           const json = JSON.parse(line);
           if (json.message && json.message.content) {
             chat.messages[chat.messages.length - 1].content += json.message.content;
-            renderMessages();
+            updateStreamContent(chat);
           }
         } catch {}
       }
@@ -803,27 +876,47 @@ async function send() {
     saveChats();
   } catch (err) {
     chat.messages[chat.messages.length - 1].content = `Error: ${err.message}`;
-    renderMessages();
   }
 
   streaming = false;
+  streamEl = null;
   sendBtn.disabled = false;
   setStatus("ready", "ready");
+  renderMessages(); // final render with action buttons
+}
+
+// ─── Send ───
+async function send() {
+  const text = inputEl.value.trim();
+  if (!text || streaming) return;
+  const model = modelSelect.value;
+  if (!model) return;
+
+  if (!activeChatId) createChat();
+  const chat = getActiveChat();
+  chat.model = model;
+
+  if (chat.messages.length === 0) {
+    chat.title = text.length > 36 ? text.slice(0, 36) + "\u2026" : text;
+  }
+
+  chat.messages.push({ role: "user", content: text });
+  chat.messages.push({ role: "assistant", content: "" });
+  saveChats();
+  renderSidebar();
+
+  inputEl.value = "";
+  inputEl.style.height = "auto";
+
+  doStream(chat);
 }
 
 // ─── Events ───
 sendBtn.addEventListener("click", send);
 inputEl.addEventListener("keydown", e => {
-  if (e.key === "Enter" && !e.shiftKey) {
-    e.preventDefault();
-    send();
-  }
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
 });
-
-newChatBtn.addEventListener("click", () => {
-  createChat();
-  inputEl.focus();
-});
+newChatBtn.addEventListener("click", () => { createChat(); inputEl.focus(); });
 
 // ─── Skills ───
 async function loadSkills() {
@@ -842,11 +935,7 @@ async function loadSkills() {
 // ─── Init ───
 loadModels();
 renderSidebar();
-if (chats.length > 0) {
-  activeChatId = chats[0].id;
-  renderSidebar();
-  renderMessages();
-}
+if (chats.length > 0) { activeChatId = chats[0].id; renderSidebar(); renderMessages(); }
 loadSkills();
 </script>
 
