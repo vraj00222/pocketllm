@@ -109,37 +109,37 @@ pocketllm/
 
 ## Benchmarks
 
-Tested on MacBook Pro M4, 16GB RAM. Comparing models running from **local SSD** vs **USB drive** (exFAT).
+Tested on MacBook Pro M4, 16GB RAM. Same prompt, same token count (capped at 100), cache purged between SSD and USB runs for fair cold-start comparison.
 
-### gemma4:e2b (5.1B params, 7.2GB)
+### Cold Start — Model Load Time
 
-| Prompt | Source | TTFT | Tokens/sec | Tokens | Total |
-|--------|--------|------|------------|--------|-------|
-| Short (2-sentence answer) | SSD | 0.11s | 54.3 tok/s | 275 | 57.4s |
-| Short (2-sentence answer) | USB | 0.11s | 53.4 tok/s | 257 | 53.8s |
-| Code (reverse linked list) | SSD | 0.23s | 54.5 tok/s | 698 | 59.9s |
-| Code (reverse linked list) | USB | 0.12s | 48.9 tok/s | 475 | 10.5s |
-| Long (5-step tutorial) | SSD | 0.15s | 51.9 tok/s | 1,792 | 85.1s |
-| Long (5-step tutorial) | USB | 0.10s | 50.6 tok/s | 2,264 | 46.6s |
+This is the one-time cost when you first chat after launching. The model weights get read from disk into RAM.
 
-### llama3.1:8b (8B params, 4.9GB)
+| Model | SSD Load | USB Load | Slowdown |
+|-------|----------|----------|----------|
+| gemma4:e2b (7.2GB) | 7.0s | 47.7s | ~7x slower |
+| llama3.1:8b (4.9GB) | 11.0s | 29.8s | ~3x slower |
 
-| Prompt | Source | TTFT | Tokens/sec | Tokens | Total |
-|--------|--------|------|------------|--------|-------|
-| Short (2-sentence answer) | SSD | 0.37s | 21.1 tok/s | 63 | 33.0s |
-| Short (2-sentence answer) | USB | 0.17s | 19.6 tok/s | 84 | 34.2s |
-| Code (reverse linked list) | SSD | 0.17s | 21.0 tok/s | 249 | 41.7s |
-| Code (reverse linked list) | USB | 0.18s | 20.1 tok/s | 276 | 14.1s |
-| Long (5-step tutorial) | SSD | 0.31s | 20.8 tok/s | 605 | 59.2s |
-| Long (5-step tutorial) | USB | 0.18s | 20.2 tok/s | 619 | 31.1s |
+USB cold load takes longer — this is the real I/O penalty. But it **only happens once** when you start chatting. After that, the model stays in RAM.
+
+### Inference Speed — After Model Is Loaded
+
+Once the model is in RAM, storage speed is irrelevant. The M4 chip does all the work.
+
+| Model | SSD tok/s | USB tok/s | SSD TTFT | USB TTFT |
+|-------|-----------|-----------|----------|----------|
+| gemma4:e2b | 53.9 | 54.0 | 0.08s | 0.12s |
+| llama3.1:8b | 21.2 | 21.4 | 0.17s | 0.17s |
+
+**Identical.** Zero difference in generation speed between SSD and USB.
 
 ### Key Takeaways
 
-- **USB is nearly identical to SSD** for inference speed. The difference is negligible (< 5%) because Ollama uses `mmap` — once the model is loaded into RAM, the USB I/O is no longer the bottleneck
-- **Time to first token** is sub-400ms on both SSD and USB — the initial model load is the only USB-dependent part, and it only happens once per session
-- **gemma4:e2b** generates tokens 2.5x faster than llama3.1:8b (51–54 vs 20–21 tok/s)
-- **llama3.1:8b** is more concise — useful for quick answers with less RAM (5.5GB vs 7GB)
-- **You lose almost nothing running from USB.** That's the whole point of PocketLLM
+- **First load is slower from USB** (7–48s vs 7–11s) — you wait once, then it's the same
+- **Inference speed is identical** — 54 tok/s on both SSD and USB for gemma4, 21 tok/s for llama3.1
+- **gemma4:e2b** is 2.5x faster at token generation than llama3.1:8b
+- **llama3.1:8b** uses less RAM (5.5GB vs 7GB) — better for 8GB machines
+- The tradeoff: ~30–40 extra seconds on first launch for full portability and zero disk usage on the host
 
 ## Adding Models
 
