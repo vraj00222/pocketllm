@@ -2,7 +2,11 @@
 
 > Your AI lives on a USB stick. Plug in. Chat locally. Unplug. Zero footprint.
 
+**No install. No cloud. No SSD space wasted. One command: `./launch.sh`**
+
 PocketLLM is a portable USB toolkit for running local LLMs. It bundles everything — the Ollama runtime, model weights, a chat UI, and conversation history — on a single USB drive. Plug it into any Mac or Linux machine, run one command, and you have a fully working local AI. No install required on the host. On unplug, nothing remains.
+
+**Inference speed from USB = SSD.** After the one-time model load, we benchmarked 54 tokens/sec on both. [See benchmarks.](#benchmarks)
 
 ## Quick Start
 
